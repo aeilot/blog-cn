@@ -62,13 +62,19 @@
     var simplified = value === 'hans';
     var changes = [];
     function text(node, next) {
-      if (node.nodeValue !== next) changes.push({element: node.parentElement, update: function () { node.nodeValue = next; }});
+      if (node.nodeValue !== next) changes.push({
+        element: /\S/.test(node.nodeValue + next) ? node.parentElement : null,
+        update: function () { node.nodeValue = next; }
+      });
     }
     function attribute(element, name, next) {
       if (element.getAttribute(name) !== next) changes.push({update: function () {
         if (next === null) element.removeAttribute(name);
         else element.setAttribute(name, next);
       }});
+    }
+    function hasVisibleText(node) {
+      return node && node.nodeType !== Node.COMMENT_NODE && /\S/.test(node.textContent);
     }
     // Patch matching nodes in place so images, links, media and unchanged paragraphs survive.
     function patchChildren(element, next) {
@@ -77,9 +83,9 @@
       newNodes.forEach(function (newNode, index) {
         var oldNode = oldNodes[index];
         if (!oldNode) {
-          changes.push({element: element, update: function () { element.appendChild(newNode.cloneNode(true)); }});
+          changes.push({element: hasVisibleText(newNode) ? element : null, update: function () { element.appendChild(newNode.cloneNode(true)); }});
         } else if (oldNode.nodeType !== newNode.nodeType || oldNode.nodeName !== newNode.nodeName) {
-          changes.push({element: element, update: function () { oldNode.replaceWith(newNode.cloneNode(true)); }});
+          changes.push({element: hasVisibleText(oldNode) || hasVisibleText(newNode) ? element : null, update: function () { oldNode.replaceWith(newNode.cloneNode(true)); }});
         } else if (oldNode.nodeType === Node.TEXT_NODE) {
           text(oldNode, newNode.nodeValue);
         } else if (oldNode.nodeType === Node.ELEMENT_NODE) {
@@ -91,7 +97,7 @@
         }
       });
       oldNodes.slice(newNodes.length).forEach(function (node) {
-        changes.push({element: element, update: function () { node.remove(); }});
+        changes.push({element: hasVisibleText(node) ? element : null, update: function () { node.remove(); }});
       });
     }
     textNodes.forEach(function (entry) { text(entry.node, simplified ? entry.simplified : entry.original); });
@@ -159,7 +165,8 @@
     swapping = true;
     var duration = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--text-swap-dur')) || 150;
     swapTargets = Array.from(new Set(changesFor(value).map(function (change) { return change.element; }).filter(function (element) {
-      if (!element || element.closest(ignored + ', [data-script-instant]')) return false;
+      if (!element || element.closest('[data-script-instant]')) return false;
+      if (!element.matches('.script-version-note') && element.closest(ignored)) return false;
       var bounds = element.getBoundingClientRect();
       return bounds.height > 0 && bounds.bottom > 0 && bounds.top < window.innerHeight;
     })));

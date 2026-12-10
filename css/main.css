@@ -1218,14 +1218,12 @@ html {
 .script-version-note {
   opacity: 1;
   visibility: visible;
-  transition: opacity var(--text-swap-dur) var(--text-swap-ease), visibility 0s;
 }
 
 .script-version-note[hidden] {
   display: block;
   visibility: hidden;
   opacity: 0;
-  transition: opacity var(--text-swap-dur) var(--text-swap-ease), visibility 0s var(--text-swap-dur);
 }
 
 @media (prefers-reduced-motion: reduce) {
