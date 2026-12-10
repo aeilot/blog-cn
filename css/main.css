@@ -95,6 +95,43 @@ img {
   color: var(--accent);
 }
 
+.script-toggle {
+  margin-left: auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.script-toggle[hidden], .script-version-note[hidden] {
+  display: none;
+}
+
+.script-toggle:hover {
+  color: var(--accent);
+}
+
+.script-toggle:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.script-version-note {
+  margin: 28px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+
+:lang(zh-Hans) {
+  --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "Noto Serif TC", serif;
+}
+
 .site-main {
   width: min(1152px, 100% - 96px);
   margin: 0 auto;
@@ -180,6 +217,7 @@ img {
   margin: 90px auto 0;
   padding: 28px 0 32px;
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 20px;
   font-size: 13px;
